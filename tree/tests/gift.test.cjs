@@ -34,6 +34,8 @@ test('상자 위 노움은 배경에만 서고 나머지 원본은 장식으로 
   const originals = readdirSync(root).filter(f => f.endsWith('.webp') && f !== 'Story_Calw_Town_Square_BG.webp');
   const registered = icons.map(id => gallery[id][1]).filter(Boolean);
   const html = readFileSync(join(root, 'index.html'), 'utf8');
+  assert.ok(html.includes('src="홍리1.png"') && existsSync(join(root, '홍리1.png')));
+  assert.ok(!registered.includes('홍리1.png'));
   const characters = ['Greengnome.webp', 'Blackgnome.webp', 'Redgnome.webp'];
   for (const file of characters) {
     assert.ok(html.includes('src="' + file + '"'));

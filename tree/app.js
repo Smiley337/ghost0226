@@ -4,7 +4,7 @@
   const dialog = $("dialog"), panel = $("panel");
   const { icons, gallery, maxLetters } = TreeGift;
   const labels = icons.map(id => gallery[id][0]);
-  const samples = ["shadow", "axe", "wrench", "stocking", "heart", "bell", "bauble", "cane"];
+  const samples = ["shadow", "axe", "wrench", "moss", "heart", "rose", "bauble", "cane"];
   const freshTree = () => ({ title: "너를 위한 편지 트리", bg: "", extended: true, snow: true, letters: [] });
   const setSnow = TreeSnow.start($("flurries"));
   // 화면 폭이 바뀌어도 장식이 같은 가지에 남도록 트리 그림의 너비와 높이를 100으로 봅니다.
@@ -16,11 +16,22 @@
   const visitor = Boolean(location.hash);
   let model = freshTree();
   let packet, messages, preview = false, page = 0, toastTimer, downloadURL, lastGift;
+  // 친구가 고른 풍경은 화면에서만 사용합니다. 원본 선물과 제작자의 초안은 그대로 둡니다.
+  let readerBackground = null;
   const editing = () => !visitor && !preview;
   const pageCount = () => Math.max(1, Math.ceil(model.letters.length / perPage));
   const limit = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
   const isSquare = bg => bg === "" || bg === "square-fir";
   const backdrop = bg => isSquare(bg) ? "Story_Calw_Town_Square_BG.webp" : bg === "village" ? "village.png" : bg;
+  const currentBackground = () => readerBackground ?? model.bg;
+  const backgroundName = bg => isSquare(bg) ? "광장" : bg === "village" ? "눈 마을" : "선물 사진";
+
+  function nextBackground() {
+    // 개인 사진을 넣어 선물했다면 두 기본 풍경을 둘러본 뒤 원래 사진으로 돌아올 수 있어요.
+    const choices = model.bg.startsWith("data:") ? [model.bg, "", "village"] :
+      [isSquare(model.bg) ? model.bg : "", "village"];
+    return choices[(choices.indexOf(currentBackground()) + 1) % choices.length];
+  }
 
   function element(tag, className, value) {
     const node = document.createElement(tag);
@@ -122,10 +133,14 @@
     $("relock").hidden = !visitor || !messages;
     $("title").textContent = model.title;
     $("title").parentElement.classList.toggle("long-title", model.title.length > 16);
-    document.body.classList.toggle("square", isSquare(model.bg));
-    document.body.classList.toggle("painted", model.bg === "");
-    $("sky").classList.toggle("custom", model.bg.startsWith("data:"));
-    $("sky").style.backgroundImage = 'url("' + backdrop(model.bg) + '")';
+    const bg = currentBackground();
+    $("switch-bg").hidden = editing();
+    $("switch-bg").title = backgroundName(nextBackground()) + " 배경으로 전환";
+    document.body.classList.toggle("square", isSquare(bg));
+    document.body.classList.toggle("village", bg === "village");
+    document.body.classList.toggle("painted", bg === "");
+    $("sky").classList.toggle("custom", bg.startsWith("data:"));
+    $("sky").style.backgroundImage = 'url("' + backdrop(bg) + '")';
     updateSnow();
     const count = model.letters.length;
     $("count").textContent = count;
@@ -288,8 +303,8 @@
     input.select();
   }
 
-  function nextSpot() {
-    const used = model.letters.slice(Math.floor(model.letters.length / perPage) * perPage);
+  function nextSpot(index = model.letters.length) {
+    const used = model.letters.slice(Math.floor(index / perPage) * perPage, index);
     const distance = ([x, y]) => Math.min(...used.map(item => Math.hypot(item.x - x, (item.y - y) * 1.22)));
     const [x, y] = spots().find(spot => distance(spot) >= 17) ||
       spots().slice().sort((a, b) => distance(b) - distance(a))[0];
@@ -327,6 +342,14 @@
       $("delete").onclick = () => {
         if (!confirm("이 편지와 장식을 트리에서 지울까요?")) return;
         model.letters.splice(index, 1);
+        // 뒷장의 첫 편지가 앞장으로 넘어올 때 기존 장식과 겹치면 빈 가지로 옮깁니다.
+        for (let i = (Math.floor(index / perPage) + 1) * perPage - 1; i < model.letters.length; i += perPage) {
+          const moved = model.letters[i];
+          const others = model.letters.slice(i - perPage + 1, i);
+          if (others.some(item => Math.hypot(item.x - moved.x, (item.y - moved.y) * 1.22) < 17)) {
+            Object.assign(moved, nextSpot(i));
+          }
+        }
         dialog.close();
         render();
         save();
@@ -524,7 +547,7 @@
       preview = true;
       render();
     };
-    $("back").onclick = () => { preview = false; render(); };
+    $("back").onclick = () => { preview = false; readerBackground = null; render(); };
   }
 
   async function init() {
@@ -552,12 +575,35 @@
       setupEditor();
     }
     $("snow").onclick = () => { model.snow = !model.snow; updateSnow(); save(); };
+    $("switch-bg").onclick = () => {
+      readerBackground = nextBackground();
+      render();
+      toast(backgroundName(readerBackground) + " 배경으로 바꿨어요.");
+    };
     $("list").onclick = list;
-    $("prev").onclick = () => { page--; render(); };
-    $("next").onclick = () => { page++; render(); };
-    render();
+    $("prev").onclick = () => changePage(-1);
+    $("next").onclick = () => changePage(1);
+    document.addEventListener("keydown", event => {
+      if (editing() || dialog.open || event.altKey || event.metaKey || event.ctrlKey) return;
+      if (event.key === "ArrowLeft") changePage(-1);
+      if (event.key === "ArrowRight") changePage(1);
+    });
     $("status").hidden = true;
     $("scene").hidden = false;
+    render();
+  }
+
+  function changePage(direction) {
+    const next = page + direction;
+    if (next < 0 || next >= pageCount()) return;
+    page = next;
+    render();
+    if (!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      $("branches").animate?.([
+        { opacity: .2, transform: "translateX(" + direction * 18 + "px)" },
+        { opacity: 1, transform: "translateX(0)" }
+      ], { duration: 240, easing: "ease-out" });
+    }
   }
   // 같은 탭에서 서로 다른 선물을 열었을 때 이전 편지의 잠금 상태를 이어 쓰지 않습니다.
   window.addEventListener("hashchange", () => location.reload());

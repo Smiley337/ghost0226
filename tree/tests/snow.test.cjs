@@ -77,3 +77,45 @@ test('동작 줄이기 환경에서는 눈 쌓인 풍경을 한 번 그리고 �
   assert.ok(scene.advance(0) > 0);
   assert.ok(scene.count() > 300);
 });
+
+test('그림의 투명한 여백과 가는 실선은 건너뛰고, 쓸어낸 부분에만 눈이 다시 쌓인다', () => {
+  const width = 160, height = 60;
+  const pixels = new Uint8ClampedArray(width * height * 4);
+  const alpha = (x, y, a) => { pixels[4 * (y * width + x) + 3] = a; };
+  for (let x = 0; x < width; x++) {
+    alpha(x, 3, 255);
+    if (x < 20 || x >= 140) continue;
+    for (let y = 8; y < height; y++) alpha(x, y, y < 20 ? 35 : 255);
+  }
+  const events = {};
+  const window = { addEventListener: (name, fn) => { events[name] = fn; } };
+  const image = {
+    naturalWidth: width, naturalHeight: height, addEventListener() {},
+    getBoundingClientRect: () => ({ width, height, left: 0, right: width, top: 100, bottom: 160 })
+  };
+  const ctx = {
+    save() {}, restore() {}, beginPath() {}, closePath() {}, fill() {}, translate() {},
+    lineTo() {}, arc() {}, drawImage() {}, getImageData: () => ({ data: pixels })
+  };
+  const document = {
+    querySelectorAll: () => [image], querySelector: () => null,
+    createElement: () => ({ getContext: () => ctx })
+  };
+  const env = { window, document };
+  vm.runInNewContext(readFileSync(join(__dirname, '../surfaces.js'), 'utf8'), env);
+  const snow = env.TreeSurfaces.attach(() => {});
+  snow.update(true);
+  const draw = (seconds, still = false) => snow.draw(ctx, seconds, width, still);
+  const brush = () => events.pointermove({ clientX: 45, clientY: 118, pointerType: 'mouse', isPrimary: true });
+  assert.equal(draw(0)[4], Infinity);
+  assert.equal(draw(0)[45], 120);
+  assert.ok(draw(0, true)[45] < 120);
+  brush();
+  assert.equal(draw(0, true)[45], 120);
+  const otherSide = draw(50)[113];
+  assert.ok(otherSide < 120 && draw(0)[45] < 120);
+  brush();
+  assert.equal(draw(0)[45], 120);
+  assert.equal(draw(0)[113], otherSide);
+  assert.ok(draw(30)[45] < 120);
+});

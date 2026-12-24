@@ -16,6 +16,7 @@ globalThis.TreeSnow = (() => {
     }
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const surfaces = globalThis.TreeSurfaces?.attach(() => draw(0));
     let enabled = false, frame = 0, lastTime = null, seconds = 0;
     let width = 0, height = 0, bankHeight = 0, lastDepth = -1;
     const flakes = [];
@@ -106,15 +107,18 @@ globalThis.TreeSnow = (() => {
       const depth = (bankHeight - 3) * (reduced.matches ? .45 : progress * (2 - progress));
       drawGround(depth);
       sky.clearRect(0, 0, width, height);
+      const contacts = surfaces?.draw(sky, dt, width, reduced.matches);
       const wind = 9 + 12 * Math.sin(seconds * .51);
       sky.fillStyle = "#fffefa";
       for (const flake of flakes) {
         const sway = Math.sin(flake.phase + seconds * .96);
+        const before = flake.y;
         flake.x += (wind + 16 * sway) * dt;
         flake.y += flake.speed * dt;
         if (flake.x > width + 5) flake.x = -5;
         if (flake.x < -5) flake.x = width + 5;
-        if (flake.y > height - depth * ridge(flake.x / width)) {
+        const contact = contacts?.[Math.floor(flake.x)];
+        if ((before <= contact && flake.y >= contact) || flake.y > height - depth * ridge(flake.x / width)) {
           flake.y = -5;
           flake.x = Math.random() * width;
         }
@@ -146,6 +150,7 @@ globalThis.TreeSnow = (() => {
       lastTime = null;
       if (!enabled || document.hidden) return;
       fit();
+      surfaces?.update(true);
       draw(0);
       if (!reduced.matches) frame = requestAnimationFrame(tick);
     }
@@ -155,7 +160,11 @@ globalThis.TreeSnow = (() => {
     reduced.addEventListener("change", refresh);
     return function setSnow(on) {
       container.hidden = !on;
-      if (enabled === on) return;
+      surfaces?.update(on);
+      if (enabled === on) {
+        if (on && reduced.matches) draw(0);
+        return;
+      }
       enabled = on;
       refresh();
     };

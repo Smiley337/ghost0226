@@ -6,6 +6,8 @@ globalThis.TreeGift = (() => {
   // 작은 그림만 편지 장식으로 사용합니다. 상자를 밟고 선 세 노움은 광장 배경에 그립니다.
   const gallery = {
     shadow: ["그림자 노움", "245px-Shadowy_Gnome_Idle_Sprite.webp"],
+    moss: ["초록 두건", "05a0108b466c3639a03f3d9d3d160487a68402e70b8239867786573a14c564be.webp"],
+    rose: ["분홍 두건", "874922c4334721a5d746c4cee9254b3fd19249c659494318e64cc2aae481b44a.webp"],
     axe: ["도끼 노움", "LQjQQAmk3k-IAqQs2ACtATPooKhh5-ReQ8Rb7ePvNL6wskMSxlqDrTOG_nJxfce0yHruUmZLZY9GLNvkouBslQ.webp"],
     wrench: ["렌치 노움", "OXNyxCDYugaKcBJ6PkWd3TmCJexdF8lW5d8WZOFBvkMu0r3kvRDZ1W__oUURdRGTT0dDauT0KwhvnzUblAUuQQ.webp"],
     heart: ["하트 편지"], bell: ["종"], stocking: ["양말"], man: ["진저브레드"],

@@ -80,14 +80,15 @@ svg {
 }
 /* 선물 상자의 아래쪽에 눈이 얹히도록 광장과 적설 캔버스 사이에 노움들을 세웁니다. */
 .square-gnomes { display: none; }
-.square .square-gnomes {
+:is(.square, .village) .square-gnomes {
   display: block;
   position: absolute;
   inset: 0;
   overflow: hidden;
   pointer-events: none;
   user-select: none;
-  --scale: min(33svh, 27vw);
+  --scale: min(29svh, 20vw);
+  --left: 3vw;
 }
 .square-gnomes img {
   position: absolute;
@@ -95,9 +96,10 @@ svg {
   bottom: 4%;
   filter: drop-shadow(0 9px 5px #160913aa) drop-shadow(0 0 10px #ffac5533);
 }
-.gnome-green { left: 7%; height: calc(var(--scale) * .91); }
-.square-gnomes .gnome-red { left: calc(7% + var(--scale) * .37); height: var(--scale); bottom: 2.4%; }
-.gnome-black { right: 10%; height: calc(var(--scale) * 1.1); }
+.gnome-green { left: var(--left); height: calc(var(--scale) * .91); }
+.square-gnomes .gnome-red { left: calc(var(--left) + var(--scale) * .36); height: var(--scale); bottom: 2.4%; }
+.gnome-black { left: calc(var(--left) + var(--scale) * .8); height: calc(var(--scale) * 1.1); }
+.square-gnomes .hongri { right: 2%; width: min(31vw, 44svh); bottom: 2%; }
 #scene {
   position: relative;
   min-height: 100svh;
@@ -267,6 +269,7 @@ h1 {
 #count { color: #a93833; background: #fbe4dc; min-width: 1.45rem; height: 1.45rem; line-height: 1.45rem; border-radius: 1rem; font-size: .88rem; padding: 0 4px; }
 .reading .dock { padding: 3px 8px 5px; }
 #pages { padding: 0 2px; font-weight: 700; }
+#pages button { font-size: .89rem; padding: 0 14px; }
 #page { font-size: .9rem; }
 #toast, #status, noscript {
   position: fixed;
@@ -326,7 +329,7 @@ input::placeholder, textarea::placeholder { color: #81868c; font-size: .93rem; }
 .size, .actions { display: flex; align-items: center; gap: 12px; }
 .size input, .actions > * { flex: 1; min-width: 0; accent-color: var(--red); }
 .actions #delete { flex: .32; color: #aa3533; }
-.choices { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
+.choices { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
 .choice { padding: 3px; border-radius: 12px; border: 2px solid transparent; min-width: 0; min-height: 0; aspect-ratio: 1; background: #f6efdf; }
 .choice[aria-pressed=true] { border-color: var(--red); background: #ffe6da; }
 .choice img, .row img { width: 100%; height: 100%; object-fit: contain; }
@@ -400,7 +403,7 @@ dialog .red { min-height: 48px; font-size: 1rem; }
 /* 광장 원화 1920 × 1080의 가운데 나무에 장식 영역을 고정합니다.
    세로 화면은 좌우를 잘라 내고, 가로 화면은 불꽃과 건물이 함께 보이게 맞춥니다. */
 .square #sky { background-color: #251824; }
-.square { position: relative; }
+.square, .village { position: relative; }
 .square #sky::after {
   content: "";
   position: absolute;
@@ -440,32 +443,38 @@ dialog .red { min-height: 48px; font-size: 1rem; }
 .painted h1 { font-size: clamp(2.4rem, 6.4svh, 4.8rem); }
 .painted .bottom { position: relative; z-index: 1; }
 @media (max-width: 1060px), (max-aspect-ratio: 6/5) {
-  .square .square-gnomes { --scale: min(26svh, 24vw); }
-  .gnome-green { left: 1%; }
-  .square-gnomes .gnome-red { left: calc(1% + var(--scale) * .37); }
-  .gnome-black { right: 3%; }
+  :is(.square, .village) .square-gnomes { --scale: min(24svh, 20vw); --left: 1vw; }
+  .square-gnomes .hongri { right: 0; width: min(30vw, 37svh); }
   .painted .greeting { margin-top: 10px; }
   .painted h1 { font-size: clamp(1.9rem, min(9vw, 5.2svh), 3.1rem); margin-block: .08em; }
   .painted .script { font-size: 1.15rem; }
 }
 @media (max-width: 600px) {
-  .square .square-gnomes { --scale: min(21svh, 33vw); }
-  .square-gnomes img { bottom: 8%; }
-  .square-gnomes .gnome-red { bottom: 7%; }
+  :is(.square, .village) .square-gnomes { --scale: min(15.5svh, 30vw); }
+  .square-gnomes img { bottom: max(12%, 86px); }
+  .square-gnomes .gnome-red { bottom: max(11%, 81px); }
+  .square-gnomes .hongri { width: min(48vw, 25svh); bottom: max(11%, 81px); }
+  .village #tree, .square:not(.painted) #tree { width: min(85vw, 39svh); }
+  .village .stage, .square:not(.painted) .stage { margin-bottom: 11svh; }
+  .village .greeting, .square .greeting { margin-top: 12px; }
+  #pages { gap: 2px; }
+  #pages button { padding: 0 9px; }
+  /* 두 번째 트리부터는 캐릭터의 얼굴을 가리지 않도록 목록과 페이지를 한 줄로 모읍니다. */
+  .reading .bottom { display: flex; gap: 6px; }
+  .reading #pages button { font-size: .85rem; padding: 0 7px; }
+  .reading #pages:not([hidden]) + .dock { padding: 0 3px; }
+  .reading #pages:not([hidden]) + .dock #list { padding-inline: 6px; }
+  .reading #pages:not([hidden]) + .dock svg { display: none; }
+  #toast { bottom: auto; top: 20%; padding: 9px 14px; font-size: .88rem; }
   .author { font-size: .82rem; padding: 2px 6px; max-width: min(22vw, 85px); }
   .painted { --shift: min(2.6svh, 6vw); }
   .painted .greeting { margin-top: max(10px, 1.7svh); }
-  .painted #hint {
-    position: absolute;
-    top: calc(var(--height) * .79);
-    left: 30%;
-    right: 25%;
-    font-size: .88rem;
-    line-height: 1.35;
-    text-wrap: balance;
-  }
-  .painted .greeting { position: static; }
-  .painted:has(#pages:not([hidden])) #hint { display: none; }
+  .painted #hint { font-size: .88rem; line-height: 1.35; text-wrap: balance; }
+  .painted:has(.long-title) .script { display: none; }
+}
+@media (max-width: 600px) and (max-height: 720px) {
+  .painted .script { display: none; }
+  .village .stage, .square:not(.painted) .stage { margin-bottom: 8svh; }
 }
 .painted h1.long-title { font-size: clamp(1.28rem, min(5.2vw, 3.9svh), 2.75rem); }
 .painted h1.long-title #title { word-break: break-all; }
