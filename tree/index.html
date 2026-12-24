@@ -7,13 +7,14 @@
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex, nofollow">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; base-uri 'none'; object-src 'none'; form-action 'none'">
-  <title>Dear Tree · 크리스마스 편지 트리</title>
+  <title>크리스마스 편지 트리</title>
   <link rel="icon" href="ornaments/heart.svg">
   <link rel="preload" href="fonts/Gaegu-Bold.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="style.css">
-  <script defer src="gift.js"></script>
+  <link rel="stylesheet" href="style.css?v=2">
+  <script defer src="gift.js?v=2"></script>
   <script defer src="drafts.js"></script>
-  <script defer src="app.js"></script>
+  <script defer src="snow.js"></script>
+  <script defer src="app.js?v=2"></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -29,10 +30,14 @@
     <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="14" rx="3"/><path d="M16 4q0-2-3-2H6q-3 0-3 3v9q0 3 2 3"/></symbol>
   </svg>
   <div id="sky" aria-hidden="true"></div>
+  <div class="square-gnomes" aria-hidden="true">
+    <img class="gnome-green" src="Greengnome.webp" alt="">
+    <img class="gnome-red" src="Redgnome.webp" alt="">
+    <img class="gnome-black" src="Blackgnome.webp" alt="">
+  </div>
   <div id="flurries" aria-hidden="true"></div>
   <main id="scene" hidden>
     <header>
-      <div class="brand" lang="en"><img alt="" src="ornaments/heart.svg">Dear Tree</div>
       <nav aria-label="트리 메뉴">
         <button id="snow" class="glass round" aria-label="눈 내리기" aria-pressed="true"><svg><use href="#i-snow"/></svg></button>
         <button id="preview" class="glass editor"><svg><use href="#i-eye"/></svg><span>미리보기</span></button>
@@ -80,7 +85,7 @@
       </fieldset>
       <label class="size">장식 크기<input type="range" min="11" max="25" step="1" name="size" value="18"></label>
       <label>편지 내용<textarea name="body" rows="4" maxlength="4000" placeholder="올겨울, 너에게 전하고 싶은 말은…" required></textarea></label>
-      <label>보내는 사람 <small>선택</small><input name="from" maxlength="24" placeholder="이름 또는 별명"></label>
+      <label>보내는 사람 <small>선택 · 비밀번호를 입력하기 전에도 보여요</small><input name="from" maxlength="24" placeholder="장식 아래에 표시할 이름이나 별명"></label>
       <p class="error" role="alert"></p>
       <div class="actions"><button type="button" class="line" id="delete" hidden>삭제</button><button class="red" id="save">트리에 달기</button></div>
     </form>
@@ -97,7 +102,7 @@
   </template>
   <template id="make-gift">
     <h2 id="dialog-title">트리 선물하기</h2>
-    <p>친구가 첫 편지를 열 때 쓸 비밀번호를 정해 주세요. 트리 제목과 사진, 장식은 링크를 열면 바로 보여요.</p>
+    <p>친구가 첫 편지를 열 때 쓸 비밀번호를 정해 주세요. 트리 제목과 사진, 장식, 보내는 사람의 이름은 링크를 열면 바로 보여요.</p>
     <form>
       <label>편지 비밀번호<input type="password" name="password" minlength="8" maxlength="128" required placeholder="8자 이상, 길고 고유한 문구를 추천해요" autocomplete="new-password"></label>
       <label>비밀번호 확인<input type="password" name="repeat" maxlength="128" required placeholder="한 번 더 입력해 주세요" autocomplete="new-password"></label>

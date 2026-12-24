@@ -4,11 +4,15 @@
   const dialog = $("dialog"), panel = $("panel");
   const { icons, gallery, maxLetters } = TreeGift;
   const labels = icons.map(id => gallery[id][0]);
-  const samples = ["shadow", "axe", "wrench", "heart", "red", "green", "bell", "black"];
-  const freshTree = () => ({ title: "너를 위한 편지 트리", bg: "", snow: true, letters: [] });
+  const samples = ["shadow", "axe", "wrench", "stocking", "heart", "bell", "bauble", "cane"];
+  const freshTree = () => ({ title: "너를 위한 편지 트리", bg: "", extended: true, snow: true, letters: [] });
+  const setSnow = TreeSnow.start($("flurries"));
   // 화면 폭이 바뀌어도 장식이 같은 가지에 남도록 트리 그림의 너비와 높이를 100으로 봅니다.
-  const spots = [[49, 25], [35, 42], [64, 40], [49, 54], [23, 58], [74, 56], [35, 72], [64, 72]];
-  const perPage = spots.length;
+  const firSpots = [[49, 23], [35, 40], [64, 40], [21, 56], [49, 56], [77, 56], [35, 73], [64, 73]];
+  // 광장 원화에서는 아래쪽 두 장식을 불타 버린 줄기 양옆에도 걸 수 있습니다.
+  const squareSpots = [[49, 18], [33, 36], [66, 36], [16, 55], [50, 55], [84, 55], [31, 77], [69, 77]];
+  const spots = () => model.bg === "" ? squareSpots : firSpots;
+  const perPage = firSpots.length;
   const visitor = Boolean(location.hash);
   let model = freshTree();
   let packet, messages, preview = false, page = 0, toastTimer, downloadURL, lastGift;
@@ -82,7 +86,7 @@
   function updateSnow() {
     $("snow").setAttribute("aria-pressed", String(model.snow));
     $("snow").title = model.snow ? "눈 멈추기" : "눈 내리기";
-    $("flurries").hidden = !model.snow;
+    setSnow(model.snow);
   }
 
   function position(node, item) {
@@ -95,9 +99,16 @@
     const icon = icons.indexOf(item.image);
     const name = labels[icon] || "내 이미지";
     const node = button("", suggestion ? "ornament suggestion" : "ornament");
+    // 이름표는 미리보기와 친구용 트리에만 표시합니다. 예전 링크의 이름은 잠금을 풀어야 알 수 있어요.
+    const from = editing() ? "" : item.from || messages?.[index]?.from;
     node.setAttribute("aria-label", suggestion ? name + "에 편지 쓰기" :
-      (index + 1) + "번째 편지 " + name + (editing() ? " 편집" : " 열기"));
+      (index + 1) + "번째 편지 " + name + (from ? " · " + from : "") + (editing() ? " 편집" : " 열기"));
     node.append(image(item.image));
+    if (from) {
+      const label = element("span", "author", from);
+      label.title = from;
+      node.append(label);
+    }
     position(node, item);
     $("branches").append(node);
     if (suggestion) node.onclick = () => compose(-1, item);
@@ -129,7 +140,7 @@
     $("branches").replaceChildren();
     if (!count && editing()) {
       // 처음 보이는 장식은 선택 예시입니다. 글을 쓰기 전에는 공유되는 트리에 들어가지 않습니다.
-      spots.forEach(([x, y], i) => {
+      spots().forEach(([x, y], i) => {
         const image = samples[i];
         hang({ image, x, y, size: gallery[image][1] ? 21 : 17 }, i, true);
       });
@@ -280,8 +291,8 @@
   function nextSpot() {
     const used = model.letters.slice(Math.floor(model.letters.length / perPage) * perPage);
     const distance = ([x, y]) => Math.min(...used.map(item => Math.hypot(item.x - x, (item.y - y) * 1.22)));
-    const [x, y] = spots.find(spot => distance(spot) >= 17) ||
-      spots.slice().sort((a, b) => distance(b) - distance(a))[0];
+    const [x, y] = spots().find(spot => distance(spot) >= 17) ||
+      spots().slice().sort((a, b) => distance(b) - distance(a))[0];
     return { x, y };
   }
 
@@ -351,7 +362,7 @@
         else openLetter(i);
       });
       const content = visitor ? messages?.[i] : item;
-      const label = content?.body.slice(0, 40) || (labels[icons.indexOf(item.image)] || "사진") + " 장식";
+      const label = content?.body.slice(0, 40) || item.from || (labels[icons.indexOf(item.image)] || "사진") + " 장식";
       row.append(image(item.image), element("span", "", (i + 1) + ". " + label));
       rows.append(row);
     });
@@ -408,7 +419,7 @@
         if (!dialog.open || !form.isConnected) return;
         messages = result;
         input.value = "";
-        $("relock").hidden = false;
+        render();
         read(index);
       } catch {
         if (!form.isConnected) return;
@@ -424,7 +435,7 @@
     messages = null;
     if (dialog.open) dialog.close();
     clearPanel();
-    $("relock").hidden = true;
+    render();
   }
 
   function showGift(result) {
@@ -523,7 +534,7 @@
       document.querySelectorAll(".editor").forEach(node => node.remove());
       try {
         packet = await TreeGift.receive(location.hash);
-        model = { ...packet.tree };
+        model = TreeGift.forDisplay(packet.tree);
       } catch {
         $("status").textContent = "트리를 열지 못했어요. 링크가 잘렸거나 파일이 아직 게시되지 않았을 수 있어요.";
         $("status").append(button("다시 시도", "paper", () => location.reload()));
@@ -534,21 +545,11 @@
     } else {
       try {
         const draft = await TreeDraft.load();
-        if (draft && TreeGift.checkTree(draft, true)) model = draft;
+        if (draft && TreeGift.checkTree(draft, true)) model = TreeGift.forDisplay(draft);
       } catch {
         toast("초안 보관이 꺼져 있어요. 이 창을 닫기 전에 선물 링크를 만들어 주세요.");
       }
       setupEditor();
-    }
-    for (let i = 0; i < 56; i++) {
-      const flake = element("i");
-      const size = 1.5 + Math.random() * 3;
-      flake.style.width = flake.style.height = size + "px";
-      flake.style.opacity = .3 + Math.random() * .6;
-      flake.style.left = Math.random() * 100 + "%";
-      flake.style.animationDuration = 10 + Math.random() * 18 + "s";
-      flake.style.animationDelay = -Math.random() * 29 + "s";
-      $("flurries").append(flake);
     }
     $("snow").onclick = () => { model.snow = !model.snow; updateSnow(); save(); };
     $("list").onclick = list;

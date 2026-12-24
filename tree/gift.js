@@ -3,18 +3,16 @@
 globalThis.TreeGift = (() => {
   "use strict";
 
-  // 직접 넣은 그림은 짧은 이름으로 참조합니다. 이 장식들은 링크를 만들 때 재업로드할 필요가 없어요.
+  // 작은 그림만 편지 장식으로 사용합니다. 상자를 밟고 선 세 노움은 광장 배경에 그립니다.
   const gallery = {
     shadow: ["그림자 노움", "245px-Shadowy_Gnome_Idle_Sprite.webp"],
     axe: ["도끼 노움", "LQjQQAmk3k-IAqQs2ACtATPooKhh5-ReQ8Rb7ePvNL6wskMSxlqDrTOG_nJxfce0yHruUmZLZY9GLNvkouBslQ.webp"],
     wrench: ["렌치 노움", "OXNyxCDYugaKcBJ6PkWd3TmCJexdF8lW5d8WZOFBvkMu0r3kvRDZ1W__oUURdRGTT0dDauT0KwhvnzUblAUuQQ.webp"],
-    black: ["검은 노움", "Blackgnome.webp"],
-    red: ["빨간 노움", "Redgnome.webp"],
-    green: ["초록 노움", "Greengnome.webp"],
     heart: ["하트 편지"], bell: ["종"], stocking: ["양말"], man: ["진저브레드"],
     snowman: ["눈사람"], bauble: ["빨간 공"], cane: ["지팡이 사탕"], bear: ["곰돌이"]
   };
   const icons = Object.keys(gallery);
+  const previousIcons = { black: "shadow", red: "axe", green: "wrench" };
   const maxLetters = 64;
   const maxBytes = 15 * 1024 * 1024;
   const encoder = new TextEncoder();
@@ -54,11 +52,25 @@ globalThis.TreeGift = (() => {
     if (!tree || !validText(tree.title, 32) || !(["", "square-fir", "village"].includes(tree.bg) || photo(tree.bg)) ||
         typeof tree.snow !== "boolean" || !Array.isArray(tree.letters) ||
         (!draft && !tree.letters.length) || tree.letters.length > maxLetters) return false;
-    return tree.letters.every(item => item && (icons.includes(item.image) || photo(item.image)) &&
+    return tree.letters.every(item => item && typeof item.image === "string" &&
+      (icons.includes(item.image) || Object.hasOwn(previousIcons, item.image) || photo(item.image)) &&
       Number.isFinite(item.x) && item.x >= 0 && item.x <= 100 &&
       Number.isFinite(item.y) && item.y >= 0 && item.y <= 100 &&
       Number.isFinite(item.size) && item.size >= 11 && item.size <= 25 &&
-      (!draft || (validText(item.from, 24, true) && validText(item.body, 4000))));
+      ((!draft && item.from === undefined) || validText(item.from, 24, true)) &&
+      (!draft || validText(item.body, 4000)));
+  }
+
+  // 이전 선물의 원본 좌표와 장식 이름은 인증에 쓰입니다. 화면용 복사본에서만 바꿔야
+  // 예전 비밀번호가 그대로 작동하며, 넓어진 광장에서도 원래 가지에 편지가 남습니다.
+  function forDisplay(tree) {
+    const oldSquare = tree.bg === "" && !tree.extended;
+    const letters = tree.letters.map(item => ({
+      ...item,
+      image: Object.hasOwn(previousIcons, item.image) ? previousIcons[item.image] : item.image,
+      y: oldSquare ? item.y * 47.5 / 65 : item.y
+    }));
+    return { ...tree, extended: true, letters };
   }
 
   function requireCrypto() {
@@ -77,14 +89,15 @@ globalThis.TreeGift = (() => {
     );
   }
 
-  // 그림과 좌표만 화면에 먼저 그립니다. 보낸 사람과 본문은 한 번에 잠그며,
-  // 배경이나 장식 순서가 변조된 경우에도 인증이 실패하도록 함께 묶습니다.
+  // 이름표는 잠금 전에도 보입니다. 편지 본문과 서명은 함께 암호화하고,
+  // 이름표나 그림이 바뀌면 잠금 해제 시 감지할 수 있도록 인증 대상에 포함합니다.
   async function seal(draft, password) {
     requireCrypto();
     if (!checkTree(draft, true) || !draft.letters.length) throw new Error("먼저 편지를 달아 주세요.");
     if (password.trim().length < 8) throw new Error("비밀번호를 8자 이상으로 정해 주세요.");
     const { title, bg, snow, letters } = draft;
-    const tree = { title, bg, snow, letters: letters.map(({ image, x, y, size }) => ({ image, x, y, size })) };
+    const tree = { title, bg, snow, extended: true,
+      letters: letters.map(({ image, x, y, size, from }) => ({ image, x, y, size, from })) };
     const messages = letters.map(({ from, body }) => ({ from, body }));
     const salt = random(16), iv = random(12);
     const key = await passwordKey(password, salt);
@@ -149,5 +162,5 @@ globalThis.TreeGift = (() => {
     return packet;
   }
 
-  return { icons, gallery, maxLetters, checkTree, seal, unlock, share, receive };
+  return { icons, gallery, maxLetters, checkTree, forDisplay, seal, unlock, share, receive };
 })();

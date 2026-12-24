@@ -1,7 +1,7 @@
 // 저장소 루트에서 node --test tree/tests/gift.test.cjs 로 실행합니다.
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { existsSync, readdirSync } = require('node:fs');
+const { existsSync, readdirSync, readFileSync } = require('node:fs');
 const { join } = require('node:path');
 require('../gift.js');
 
@@ -21,20 +21,26 @@ function exampleTree() {
 function checkPrivacy(draft, packet) {
   const json = JSON.stringify(packet);
   assert.ok(!json.includes(password));
-  for (const { from, body } of draft.letters) {
-    if (from) assert.ok(!json.includes(from));
+  for (const { body } of draft.letters) {
     assert.ok(!json.includes(JSON.stringify(body)));
   }
-  // 공개되는 장식 정보에는 편지 본문과 이름 필드가 없어야 합니다.
-  assert.deepEqual(packet.tree.letters, draft.letters.map(({ image, x, y, size }) => ({ image, x, y, size })));
+  // 장식과 이름표는 비밀번호 없이 볼 수 있고, 본문은 잠겨 있어야 합니다.
+  assert.deepEqual(packet.tree.letters, draft.letters.map(({ image, x, y, size, from }) => ({ image, x, y, size, from })));
 }
 
-test('광장 장식 원본이 모두 등록되고 링크에는 이전 선물과 비밀번호가 들어가지 않는다', async () => {
+test('상자 위 노움은 배경에만 서고 나머지 원본은 장식으로 등록된다', async () => {
   const root = join(__dirname, '..');
   const { gallery, icons } = TreeGift;
   const originals = readdirSync(root).filter(f => f.endsWith('.webp') && f !== 'Story_Calw_Town_Square_BG.webp');
   const registered = icons.map(id => gallery[id][1]).filter(Boolean);
-  assert.deepEqual(registered.sort(), originals.sort());
+  const html = readFileSync(join(root, 'index.html'), 'utf8');
+  const characters = ['Greengnome.webp', 'Blackgnome.webp', 'Redgnome.webp'];
+  for (const file of characters) {
+    assert.ok(html.includes('src="' + file + '"'));
+    assert.ok(!registered.includes(file));
+  }
+  assert.deepEqual([...registered, ...characters].sort(), originals.sort());
+  assert.doesNotMatch(html, /Dear\s*Tree/i);
   for (const id of icons) assert.ok(existsSync(join(root, gallery[id][1] || 'ornaments/' + id + '.svg')));
   const draft = exampleTree();
   draft.lastURL = '이전링크';
@@ -60,6 +66,22 @@ test('짧은 링크는 서버 요청 없이 열리고 비밀번호를 맞혀야 
   await assert.rejects(unlock(packet, '다른 비밀번호 1234'));
   assert.deepEqual(await unlock(packet, password), draft.letters.map(({ from, body }) => ({ from, body })));
   assert.equal(fetch.mock.callCount(), 0);
+  const tampered = structuredClone(packet);
+  tampered.tree.letters[0].from = '다른 이름';
+  await assert.rejects(unlock(tampered, password));
+});
+
+test('구 링크는 원본을 보존하면서 장식과 좌표를 한 번만 변환한다', () => {
+  const legacy = exampleTree();
+  legacy.letters[0].image = 'green';
+  legacy.letters[1].image = 'black';
+  const original = structuredClone(legacy);
+  assert.ok(checkTree(legacy, true));
+  const display = TreeGift.forDisplay(legacy);
+  assert.deepEqual(display.letters.map(item => item.image), ['wrench', 'shadow']);
+  assert.equal(display.letters[0].y * 65, original.letters[0].y * 47.5);
+  assert.deepEqual(TreeGift.forDisplay(display), display);
+  assert.deepEqual(legacy, original);
 });
 
 test('사진이 큰 선물은 별도 파일로 저장하고 서버에는 파일 이름만 보낸다', async t => {
@@ -106,7 +128,7 @@ test('초안은 편지가 없어도 되지만 완성하려면 유효한 편지�
   await assert.rejects(seal(draft, '1234567'));
   assert.ok(!checkTree({ ...draft, bg: 'https://example.com/pic.png' }));
   assert.ok(!checkTree({ ...draft, letters: Array(maxLetters + 1).fill(draft.letters[0]) }));
-  for (const invalid of [{ x: 101 }, { y: -1 }, { size: 0 }, { image: 'unknown' }, { body: '  ' }]) {
+  for (const invalid of [{ x: 101 }, { y: -1 }, { size: 0 }, { image: 'unknown' }, { body: '  ' }, { from: '가'.repeat(25) }]) {
     assert.ok(!checkTree({ ...draft, letters: [{ ...draft.letters[0], ...invalid }] }, true));
   }
 });
