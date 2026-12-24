@@ -4,7 +4,7 @@
   const dialog = $("dialog"), panel = $("panel");
   const { icons, gallery, maxLetters } = TreeGift;
   const labels = icons.map(id => gallery[id][0]);
-  const samples = ["shadow", "axe", "wrench", "moss", "heart", "rose", "bauble", "cane"];
+  const samples = ["shadow", "axe", "wrench", "stocking", "heart", "bell", "bauble", "cane"];
   const freshTree = () => ({ title: "너를 위한 편지 트리", bg: "", extended: true, snow: true, letters: [] });
   const setSnow = TreeSnow.start($("flurries"));
   // 화면 폭이 바뀌어도 장식이 같은 가지에 남도록 트리 그림의 너비와 높이를 100으로 봅니다.

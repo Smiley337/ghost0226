@@ -78,6 +78,55 @@ test('동작 줄이기 환경에서는 눈 쌓인 풍경을 한 번 그리고 �
   assert.ok(scene.count() > 300);
 });
 
+test('홍리 PNG의 크기만 먼저 도착해도 로드가 끝난 뒤 두 머리 위에 모두 눈이 쌓인다', () => {
+  const hooks = {};
+  const image = {
+    dataset: { surface: 'hongri' }, complete: false, naturalWidth: 2200, naturalHeight: 1500,
+    addEventListener(name, fn) { hooks[name] = fn; },
+    getBoundingClientRect: () => ({ width: 480, height: 327, left: 0, top: 100, right: 480, bottom: 427 })
+  };
+  const ctx = { save() {}, restore() {}, translate() {}, beginPath() {}, lineTo() {}, closePath() {}, fill() {} };
+  let attempts = 0;
+  const env = {
+    window: { addEventListener() {} },
+    document: {
+      querySelectorAll: () => [image],
+      // 이미지 읽기가 차단된 환경에서도 미리 계산한 자료만으로 그릴 수 있어야 합니다.
+      createElement() { attempts++; throw new Error('픽셀 접근 제한'); }
+    }
+  };
+  for (const name of ['contours', 'surfaces']) {
+    vm.runInNewContext(readFileSync(join(__dirname, '../' + name + '.js'), 'utf8'), env);
+  }
+  const snow = env.TreeSurfaces.attach(() => {});
+  snow.update(true);
+  const draw = seconds => snow.draw(ctx, seconds, 480, false);
+  assert.equal(draw(4)[164], Infinity);
+  image.complete = true;
+  hooks.load();
+  const early = Array.from(draw(0));
+  const later = draw(42);
+  for (const x of [165, 330]) {
+    assert.ok(Number.isFinite(early[x]) && later[x] < early[x] - 5);
+  }
+  assert.equal(later[10], Infinity);
+  assert.equal(later[475], Infinity);
+  assert.equal(attempts, 0);
+});
+
+test('배경 그림 여섯 장의 이름과 적설 윤곽이 모두 일치한다', () => {
+  const env = {};
+  vm.runInNewContext(readFileSync(join(__dirname, '../contours.js'), 'utf8'), env);
+  const html = readFileSync(join(__dirname, '../index.html'), 'utf8');
+  const ids = Array.from(html.matchAll(/data-surface="(\w+)"/g), match => match[1]);
+  assert.deepEqual(ids, ['green', 'red', 'black', 'moss', 'rose', 'hongri']);
+  assert.deepEqual(Object.keys(env.TreeContours), ids);
+  for (const { height, edge } of Object.values(env.TreeContours)) {
+    assert.ok(edge.every(y => y >= -1 && y < height));
+    assert.ok(edge.filter(y => y >= 0).length > edge.length / 2);
+  }
+});
+
 test('그림의 투명한 여백과 가는 실선은 건너뛰고, 쓸어낸 부분에만 눈이 다시 쌓인다', () => {
   const width = 160, height = 60;
   const pixels = new Uint8ClampedArray(width * height * 4);

@@ -17,7 +17,8 @@ globalThis.TreeSurfaces = (() => {
     return edge;
   }
 
-  function measure(image) {
+  // 등록되지 않은 그림만 브라우저에서 직접 읽습니다. 디코딩이 끝나기 전에는 호출하지 않습니다.
+  function readPixels(image) {
     const width = Math.min(480, image.naturalWidth);
     const height = Math.round(width * image.naturalHeight / image.naturalWidth);
     const canvas = document.createElement("canvas");
@@ -25,7 +26,17 @@ globalThis.TreeSurfaces = (() => {
     canvas.height = height;
     const ctx = canvas.getContext("2d", { willReadFrequently: true });
     ctx.drawImage(image, 0, 0, width, height);
-    const edge = silhouette(ctx.getImageData(0, 0, width, height).data, width, height);
+    return { height, edge: silhouette(ctx.getImageData(0, 0, width, height).data, width, height) };
+  }
+
+  function measure(image) {
+    // PNG의 크기 정보가 먼저 들어와도 픽셀을 읽을 수 있는 시점은 더 늦습니다.
+    // 여섯 캐릭터는 원본에서 추출한 높이를 써서 다운로드 속도나 캔버스 읽기 제한에 영향을 받지 않습니다.
+    const profile = globalThis.TreeContours?.[image.dataset?.surface] || readPixels(image);
+    const height = profile.height;
+    const edge = Int16Array.from(profile.edge);
+    if (!edge.some(y => y >= 0)) return null;
+    const width = edge.length;
     // 아주 가파른 가장자리에는 얇게, 머리와 모자의 평평한 부분에는 도톰하게 쌓입니다.
     const capacity = new Float32Array(width);
     const span = Math.max(2, Math.round(width / 90));
@@ -63,7 +74,12 @@ globalThis.TreeSurfaces = (() => {
     }
     const observer = window.ResizeObserver && new ResizeObserver(invalidate);
     for (const obj of objects) {
-      obj.image.addEventListener("load", invalidate);
+      obj.image.addEventListener("load", () => {
+        // 느린 연결에서 처음 측정이 비어 있던 경우에도 실제 로드 직후 다시 계산합니다.
+        obj.edge = null;
+        invalidate();
+      });
+      obj.image.addEventListener("error", invalidate);
       observer?.observe(obj.image);
     }
     observer?.observe(document.body);
@@ -76,16 +92,20 @@ globalThis.TreeSurfaces = (() => {
         const { image } = obj;
         const rect = image.getBoundingClientRect();
         obj.rect = null;
-        if (!rect.width || !rect.height || !image.naturalWidth || obj.failed) continue;
+        if (image.complete === false || !image.naturalWidth || !rect.width || !rect.height) continue;
         if (!obj.edge) {
-          // 로컬 파일로 직접 열어 픽셀 접근이 제한돼도 하늘과 땅의 눈은 계속 동작합니다.
-          try { Object.assign(obj, measure(image)); }
-          catch { obj.failed = true; continue; }
+          try {
+            const measured = measure(image);
+            if (!measured) continue;
+            Object.assign(obj, measured);
+          } catch { continue; }
         }
         obj.rect = rect;
         obj.scaleX = rect.width / obj.edge.length;
         obj.scaleY = rect.height / obj.height;
-        obj.maxDepth = Math.min(21, Math.max(7, rect.height * .064));
+        obj.maxDepth = image.dataset?.surface === "hongri"
+          ? Math.min(25, Math.max(10, rect.height * .085))
+          : Math.min(21, Math.max(7, rect.height * .064));
       }
     }
 

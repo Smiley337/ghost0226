@@ -10,12 +10,13 @@
   <title>크리스마스 편지 트리</title>
   <link rel="icon" href="ornaments/heart.svg">
   <link rel="preload" href="fonts/Gaegu-Bold.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
   <script defer src="gift.js?v=3"></script>
   <script defer src="drafts.js"></script>
-  <script defer src="surfaces.js"></script>
+  <script defer src="contours.js?v=4"></script>
+  <script defer src="surfaces.js?v=4"></script>
   <script defer src="snow.js?v=3"></script>
-  <script defer src="app.js?v=3"></script>
+  <script defer src="app.js?v=4"></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -32,10 +33,12 @@
   </svg>
   <div id="sky" aria-hidden="true"></div>
   <div class="square-gnomes" aria-hidden="true">
-    <img class="gnome-green" src="Greengnome.webp" alt="">
-    <img class="gnome-red" src="Redgnome.webp" alt="">
-    <img class="gnome-black" src="Blackgnome.webp" alt="">
-    <img class="hongri" src="홍리1.png" alt="">
+    <img class="gnome-green" data-surface="green" src="Greengnome.webp" width="471" height="1064" alt="">
+    <img class="gnome-red" data-surface="red" src="Redgnome.webp" width="628" height="1258" alt="">
+    <img class="gnome-black" data-surface="black" src="Blackgnome.webp" width="705" height="1264" alt="">
+    <img class="hood-moss" data-surface="moss" src="05a0108b466c3639a03f3d9d3d160487a68402e70b8239867786573a14c564be.webp" width="334" height="450" alt="">
+    <img class="hood-rose" data-surface="rose" src="874922c4334721a5d746c4cee9254b3fd19249c659494318e64cc2aae481b44a.webp" width="188" height="246" alt="">
+    <img class="hongri" data-surface="hongri" src="홍리1.png" width="2200" height="1500" alt="">
   </div>
   <div id="flurries" aria-hidden="true"></div>
   <main id="scene" hidden>

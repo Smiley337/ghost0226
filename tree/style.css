@@ -99,7 +99,9 @@ svg {
 .gnome-green { left: var(--left); height: calc(var(--scale) * .91); }
 .square-gnomes .gnome-red { left: calc(var(--left) + var(--scale) * .36); height: var(--scale); bottom: 2.4%; }
 .gnome-black { left: calc(var(--left) + var(--scale) * .8); height: calc(var(--scale) * 1.1); }
-.square-gnomes .hongri { right: 2%; width: min(31vw, 44svh); bottom: 2%; }
+.square-gnomes .hood-moss { left: calc(var(--left) + var(--scale) * 1.32); height: calc(var(--scale) * .64); bottom: 7.5%; }
+.square-gnomes .hood-rose { right: calc(2% + min(31vw, 44svh) * .84); height: calc(var(--scale) * .6); bottom: 6.5%; }
+.square-gnomes .hongri { right: 2%; width: min(31vw, 44svh); height: auto; bottom: 2%; }
 #scene {
   position: relative;
   min-height: 100svh;
@@ -444,16 +446,19 @@ dialog .red { min-height: 48px; font-size: 1rem; }
 .painted .bottom { position: relative; z-index: 1; }
 @media (max-width: 1060px), (max-aspect-ratio: 6/5) {
   :is(.square, .village) .square-gnomes { --scale: min(24svh, 20vw); --left: 1vw; }
+  .square-gnomes .hood-rose { right: min(25vw, 31svh); }
   .square-gnomes .hongri { right: 0; width: min(30vw, 37svh); }
   .painted .greeting { margin-top: 10px; }
   .painted h1 { font-size: clamp(1.9rem, min(9vw, 5.2svh), 3.1rem); margin-block: .08em; }
   .painted .script { font-size: 1.15rem; }
 }
 @media (max-width: 600px) {
-  :is(.square, .village) .square-gnomes { --scale: min(15.5svh, 30vw); }
+  :is(.square, .village) .square-gnomes { --scale: min(15.5svh, 26vw); }
   .square-gnomes img { bottom: max(12%, 86px); }
   .square-gnomes .gnome-red { bottom: max(11%, 81px); }
-  .square-gnomes .hongri { width: min(48vw, 25svh); bottom: max(11%, 81px); }
+  .square-gnomes .hood-moss { left: 35vw; height: 17.5vw; bottom: max(11%, 81px); }
+  .square-gnomes .hood-rose { left: 47.5vw; right: auto; height: 17vw; bottom: max(11%, 81px); }
+  .square-gnomes .hongri { width: min(43vw, 25svh); bottom: max(11%, 81px); }
   .village #tree, .square:not(.painted) #tree { width: min(85vw, 39svh); }
   .village .stage, .square:not(.painted) .stage { margin-bottom: 11svh; }
   .village .greeting, .square .greeting { margin-top: 12px; }
