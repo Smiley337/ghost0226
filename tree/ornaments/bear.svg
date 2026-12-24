@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <path id="loop" d="M62 31C36-5 92-5 66 30" fill="none"/>
+    <radialGradient id="honey" cx=".44" cy=".24" r=".78">
+      <stop stop-color="#ffc97a"/><stop offset=".55" stop-color="#eb9046"/><stop offset="1" stop-color="#a64c1a"/>
+    </radialGradient>
+    <linearGradient id="scarf" x1="0" x2=".87" y2=".32">
+      <stop stop-color="#196039"/><stop offset=".32" stop-color="#55a959"/><stop offset=".72" stop-color="#248251"/><stop offset="1" stop-color="#095338"/>
+    </linearGradient>
+    <pattern id="fur" width="15" height="11" patternUnits="userSpaceOnUse">
+      <path d="m2 9 3-3m6-3 1-2" fill="none" stroke="#fff5be" stroke-width="2.2" opacity=".35"/>
+      <path d="m8 6 1 2" stroke="#8d3d15" stroke-width="2" opacity=".25"/>
+    </pattern>
+    <path id="face" d="M63 24C94 23 109 43 111 65C113 86 95 101 64 102C31 102 16 87 17 67C19 46 34 24 63 24Z"/>
+  </defs>
+  <use href="#loop" stroke="#ab5d15" stroke-width="6"/>
+  <use href="#loop" stroke="#ffe577" stroke-width="3.6"/>
+  <g transform="rotate(-5 64 65)">
+    <g fill="url(#honey)" stroke="#ffdb94" stroke-width="3.7">
+      <circle cx="30" cy="40" r="20"/><circle cx="98" cy="40" r="20"/>
+    </g>
+    <g fill="#93421e">
+      <circle cx="30" cy="41" r="11.5"/><circle cx="98" cy="41" r="11.5"/>
+    </g>
+    <use href="#face" fill="url(#honey)" stroke="#ffe3a3" stroke-width="3.5"/>
+    <use href="#face" fill="url(#fur)"/>
+    <path d="M41 39q7-6 15-7m7 0 5-1" stroke="#ffe49d" stroke-width="4.2" fill="none"/>
+    <ellipse cx="64" cy="77" rx="24" ry="17" fill="#ffebbe"/>
+    <g fill="#3e1e14">
+      <ellipse cx="43" cy="59" rx="4.8" ry="6.5"/><ellipse cx="85" cy="59" rx="4.8" ry="6.5"/>
+      <path d="M54 70C53 61 75 61 74 70Q64 84 54 70Z"/>
+      <path d="M64 73V80Q58 87 54 81M64 80Q69 87 74 81" stroke="#4f2816" stroke-width="3.2" fill="none"/>
+    </g>
+    <path d="M42 57h.1M84 57h.1M60 68h2" stroke="#fff8da" stroke-width="2.8"/>
+    <path d="M30 71h7m54 0h7" stroke="#f27555" stroke-width="8"/>
+    <path d="M86 99Q89 115 103 123L116 109 96 92Z" fill="url(#scarf)" stroke="#ffde8c" stroke-width="3"/>
+    <path d="m98 113 8-8" stroke="#ffe596" stroke-width="4"/>
+    <path d="M30 87Q62 102 98 88C111 82 115 100 103 105Q65 121 25 105C13 99 19 81 30 87Z" fill="url(#scarf)" stroke="#ffe299" stroke-width="3"/>
+    <path d="m33 92-5 11m13-8-5 11m21-8-1 12m9-12v12m20-14 4 11m4-13 4 10" stroke="#ffecad" stroke-width="4.2"/>
+    <path d="M23 94Q50 108 102 96" stroke="#71ba66" fill="none" stroke-width="2.5" stroke-dasharray="4 5"/>
+  </g>
+</svg>

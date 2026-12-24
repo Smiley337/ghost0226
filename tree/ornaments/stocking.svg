@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="sock" x1=".27" y1=".1" x2=".8" y2=".86">
+      <stop stop-color="#c31621"/><stop offset=".42" stop-color="#f8422f"/><stop offset=".74" stop-color="#e52a23"/><stop offset="1" stop-color="#af131e"/>
+    </linearGradient>
+    <linearGradient id="fur" x1=".3" x2=".65" y2="1">
+      <stop stop-color="#fffdf0"/><stop offset=".52" stop-color="#fff2cb"/><stop offset="1" stop-color="#edc47b"/>
+    </linearGradient>
+    <pattern id="stitch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-15)">
+      <path d="m2 3 3 4 2-4" fill="none" stroke="#ffb177" opacity=".3" stroke-width="2"/>
+    </pattern>
+    <path id="loop" d="M60 33C39-6 92-6 65 32" fill="none"/>
+    <path id="sockbody" d="M33 42 79 30 91 68C124 54 136 91 104 105L64 121Q42 129 38 101Z"/>
+  </defs>
+  <use href="#loop" stroke="#a45c17" stroke-width="6"/>
+  <use href="#loop" stroke="#ffe584" stroke-width="3.6"/>
+  <use href="#sockbody" fill="url(#sock)" stroke="#ffdb86" stroke-width="4"/>
+  <use href="#sockbody" fill="url(#stitch)"/>
+  <path d="M38 92Q65 90 66 119Q37 132 38 92ZM96 68Q90 92 110 100C135 83 115 58 96 68Z" fill="url(#fur)" stroke="#ffe9b0" stroke-width="3"/>
+  <path d="M46 111Q52 119 60 116M106 72q5 1 7 5" fill="none" stroke="#fff9da" stroke-width="4"/>
+  <path d="m48 54 3 27m4 10 23-5" stroke="#ff8052" stroke-width="3" stroke-dasharray="4 6"/>
+  <g transform="rotate(-14 57 36)">
+    <path d="M24 33Q19 18 35 21Q43 14 52 20Q61 14 70 20Q88 14 89 27Q97 36 91 44Q87 55 73 50Q66 56 58 50Q50 56 39 51Q24 56 24 44Q17 39 24 33Z" fill="url(#fur)" stroke="#ffebbc" stroke-width="3.5"/>
+    <path d="M29 31q0-6 7-5m5-1 5-1M61 25l6-1" stroke="#fff" stroke-width="4" fill="none"/>
+    <path d="M34 44q5 4 11 0m8 1q6 3 10 0" fill="none" stroke="#dda765" stroke-width="2"/>
+    <path d="M75 36Q63 37 61 24L66 25 67 20Q78 23 75 36ZM77 37Q77 24 89 21L88 27 94 28Q90 38 77 37Z" fill="#23744d" stroke="#145632" stroke-width="2.3"/>
+    <g fill="#e52c22" stroke="#bc2317" stroke-width="1.7">
+      <circle cx="72" cy="36" r="5"/><circle cx="82" cy="36" r="5"/><circle cx="77" cy="43" r="5"/>
+    </g>
+  </g>
+  <path d="M65 84C40 76 50 59 61 68C70 51 85 65 65 84Z" fill="#fff6d8"/>
+</svg>

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#251824">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; base-uri 'none'; object-src 'none'; form-action 'none'">
+  <title>Dear Tree · 크리스마스 편지 트리</title>
+  <link rel="icon" href="ornaments/heart.svg">
+  <link rel="preload" href="fonts/Gaegu-Bold.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="gift.js"></script>
+  <script defer src="drafts.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-pen" viewBox="0 0 24 24"><path d="m4 15 12-12q1-1 2 0l3 3q1 1 0 2L9 20l-6 1zM14 5l5 5M4 15l5 5"/></symbol>
+    <symbol id="i-gift" viewBox="0 0 24 24"><path d="M3 13v8h18v-8M2 8h20v5H2zM12 8v13M12 8Q10 2 7 2C3 2 3 8 8 8M12 8q2-6 5-6c4 0 4 6-1 6"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M1 12Q12-5 23 12Q12 29 1 12Z"/><circle cx="12" cy="12" r="3.5"/></symbol>
+    <symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 1v22M2.5 6.5l19 11m-19 0 19-11M9 3l3 3 3-3m0 18-3-3-3 3M3 10l4-1-1-4m12 0-1 4 4 1M3 14l4 1-1 4m12 0-1-4 4-1"/></symbol>
+    <symbol id="i-picture" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="3"/><circle cx="8" cy="9" r="2"/><path d="m3 18 5-4 3 2 5-6 6 7"/></symbol>
+    <symbol id="i-letter" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 5v2"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="14" rx="3"/><path d="M16 4q0-2-3-2H6q-3 0-3 3v9q0 3 2 3"/></symbol>
+  </svg>
+  <div id="sky" aria-hidden="true"></div>
+  <div id="flurries" aria-hidden="true"></div>
+  <main id="scene" hidden>
+    <header>
+      <div class="brand" lang="en"><img alt="" src="ornaments/heart.svg">Dear Tree</div>
+      <nav aria-label="트리 메뉴">
+        <button id="snow" class="glass round" aria-label="눈 내리기" aria-pressed="true"><svg><use href="#i-snow"/></svg></button>
+        <button id="preview" class="glass editor"><svg><use href="#i-eye"/></svg><span>미리보기</span></button>
+        <button id="share" class="paper editor"><svg><use href="#i-gift"/></svg>선물하기</button>
+        <button id="back" class="paper" hidden><svg><use href="#i-pen"/></svg>편집하기</button>
+        <button id="relock" class="glass" hidden><svg><use href="#i-lock"/></svg>다시 잠그기</button>
+      </nav>
+    </header>
+    <section class="greeting" aria-label="트리 제목">
+      <div class="script" lang="en"><i></i>Merry Christmas<i></i></div>
+      <h1><span id="title"></span><button id="rename" class="editor round" aria-label="트리 제목 바꾸기"><svg><use href="#i-pen"/></svg></button></h1>
+      <p id="hint"></p>
+    </section>
+    <div class="stage">
+      <div id="tree">
+        <img class="fir" src="fir.png" loading="lazy" draggable="false" alt="별과 전구, 선물 상자로 꾸민 크리스마스 트리">
+        <div id="branches" role="group" aria-label="편지 장식"></div>
+      </div>
+    </div>
+    <div class="bottom">
+      <div id="pages" hidden>
+        <button id="prev">이전</button><span id="page" aria-live="polite"></span><button id="next">다음</button>
+      </div>
+      <div class="dock">
+        <button id="background" class="editor"><svg><use href="#i-picture"/></svg>배경 변경</button>
+        <button id="add" class="red editor"><svg><use href="#i-plus"/></svg>편지 달기</button>
+        <button id="list"><svg><use href="#i-letter"/></svg>편지 목록 <b id="count">0</b></button>
+      </div>
+    </div>
+  </main>
+  <div id="status" role="status">트리를 준비하고 있어요…</div>
+  <noscript>편지를 열려면 자바스크립트를 켜 주세요.</noscript>
+  <div id="toast" role="status" hidden></div>
+  <dialog id="dialog" aria-labelledby="dialog-title">
+    <button id="close" class="round" aria-label="닫기"><svg><use href="#i-x"/></svg></button>
+    <div id="panel"></div>
+  </dialog>
+  <template id="write">
+    <h2 id="dialog-title">편지 달기</h2>
+    <form>
+      <fieldset><legend>장식 고르기</legend>
+        <div class="choices" id="icons"></div>
+        <button type="button" class="line wide" id="choose-photo"><svg><use href="#i-picture"/></svg>내 이미지 올리기</button>
+        <input type="file" accept="image/png,image/webp,image/jpeg" hidden>
+      </fieldset>
+      <label class="size">장식 크기<input type="range" min="11" max="25" step="1" name="size" value="18"></label>
+      <label>편지 내용<textarea name="body" rows="4" maxlength="4000" placeholder="올겨울, 너에게 전하고 싶은 말은…" required></textarea></label>
+      <label>보내는 사람 <small>선택</small><input name="from" maxlength="24" placeholder="이름 또는 별명"></label>
+      <p class="error" role="alert"></p>
+      <div class="actions"><button type="button" class="line" id="delete" hidden>삭제</button><button class="red" id="save">트리에 달기</button></div>
+    </form>
+  </template>
+  <template id="settings">
+    <h2 id="dialog-title">배경 변경</h2>
+    <img id="bg-preview" alt="배경 미리보기">
+    <input type="file" accept="image/png,image/webp,image/jpeg" hidden>
+    <div class="actions"><button class="line" id="default-bg">광장</button><button class="line" id="village-bg">눈 마을</button><button class="line" id="choose-photo"><svg><use href="#i-picture"/></svg>내 사진</button></div>
+    <label id="fir-option"><input type="checkbox" id="fir-toggle"> 초록색 트리 그림 겹치기</label>
+    <p class="note">20MB 이하의 JPG, PNG, WebP 사진을 쓸 수 있어요. 화면에 맞춰 사진 가장자리가 잘릴 수 있어요.</p>
+    <p class="error" role="alert"></p>
+    <button class="red wide" id="save">적용하기</button>
+  </template>
+  <template id="make-gift">
+    <h2 id="dialog-title">트리 선물하기</h2>
+    <p>친구가 첫 편지를 열 때 쓸 비밀번호를 정해 주세요. 트리 제목과 사진, 장식은 링크를 열면 바로 보여요.</p>
+    <form>
+      <label>편지 비밀번호<input type="password" name="password" minlength="8" maxlength="128" required placeholder="8자 이상, 길고 고유한 문구를 추천해요" autocomplete="new-password"></label>
+      <label>비밀번호 확인<input type="password" name="repeat" maxlength="128" required placeholder="한 번 더 입력해 주세요" autocomplete="new-password"></label>
+      <p class="note">비밀번호는 저장되지 않아요. 잊어버리면 이 브라우저에 저장된 초안으로 새 링크를 만들어 주세요.</p>
+      <p class="error" role="alert"></p>
+      <button class="red wide"><svg><use href="#i-gift"/></svg>선물 링크 만들기</button>
+    </form>
+  </template>
+  <template id="result">
+    <h2 id="dialog-title">선물 링크가 준비됐어요</h2>
+    <div id="large" hidden>
+      <p>사진이 있거나 편지가 길면 파일 하나를 올려야 해요. 이 파일에는 잠긴 트리만 들어 있어요.</p>
+      <a class="line wide" id="download">1. 트리 파일 저장</a>
+      <a class="line wide" href="https://github.com/Smiley337/ghost0226/upload/main/tree" target="_blank" rel="noopener noreferrer">2. GitHub 업로드 화면 열기</a>
+      <p>저장한 파일을 이름 그대로 올리고 <strong>Commit changes</strong>를 눌러 주세요. 게시까지 몇 분 걸릴 수 있어요.</p>
+      <button class="line wide" id="check">게시 확인</button>
+      <p id="check-message" role="status"></p>
+    </div>
+    <label>친구용 읽기 전용 링크<input id="link" type="text" readonly></label>
+    <button id="copy" class="red wide"><svg><use href="#i-copy"/></svg>링크 복사</button>
+    <p class="note">비밀번호는 따로 알려 주세요. 편지를 수정했다면 새 링크를 보내 주세요. 이전 링크에는 수정 사항이 반영되지 않아요.</p>
+  </template>
+  <template id="unlock">
+    <img class="seal" src="ornaments/heart.svg" alt="">
+    <h2 id="dialog-title">잠겨 있는 편지예요</h2>
+    <p>받은 비밀번호를 한 번 입력하면 이 트리의 편지를 모두 읽을 수 있어요.</p>
+    <form>
+      <label>편지 비밀번호<input type="password" name="password" autocomplete="off" required maxlength="128" placeholder="비밀번호를 입력해 주세요"></label>
+      <p class="error" role="alert"></p>
+      <button class="red wide"><svg><use href="#i-lock"/></svg>편지 열기</button>
+    </form>
+  </template>
+</body>
+</html>
