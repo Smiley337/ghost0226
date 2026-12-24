@@ -3,13 +3,32 @@
 globalThis.TreeGift = (() => {
   "use strict";
 
-  // 작은 그림만 편지 장식으로 사용합니다. 상자를 밟고 선 세 노움은 광장 배경에 그립니다.
+  // 이 순서대로 장식 선택창과 빈 트리에 보여 줍니다. 기존 선물은 순서와 무관하게
+  // 짧은 영문 키로 그림을 찾으므로 이미지나 파일명 전체를 링크에 넣지 않아도 됩니다.
   const gallery = {
     shadow: ["그림자 노움", "245px-Shadowy_Gnome_Idle_Sprite.webp"],
+    flask: ["장미 유리병", "7l8ljMETY7J1AWJeltVR0kkH6toQSIuIs5cxOt8sQcF9sEKtytIbCTyc0zdn5Q5qwMfshr54BNj3MToT0kojT1MlF9_Zq4b09KZI60CXEsROW2YbdiuIJ7iVcPdnjwbG2fWLL5tmhAANp1QPz5b7wQ.webp"],
+    prism: ["무지개 단검", "XgREWhi2IJvwLbxt7ohUuLSELp_D0I8IgSvfroyKReTScA0DOcLgIEEelPLX2qfuAbkjDTSWjRDt0TiWWQRS1Q.webp"],
+    axe: ["도끼 노움", "LQjQQAmk3k-IAqQs2ACtATPooKhh5-ReQ8Rb7ePvNL6wskMSxlqDrTOG_nJxfce0yHruUmZLZY9GLNvkouBslQ.webp"],
+    compass: ["나침반", "U7bneTaaly2BLJM2jVKG_TaPGEx46G0EQixzBL7TGVK4nMjShWm6_OTv-VtGSHoHJJXAkPrR_3ALC3U2rxCG8MZX-RQbyvSa0eyhSLC-7yn8gj53HEnOiH-KdKLWFnMZcKjnXNOds3YnroDve7_JMQ.webp"],
+    wrench: ["렌치 노움", "OXNyxCDYugaKcBJ6PkWd3TmCJexdF8lW5d8WZOFBvkMu0r3kvRDZ1W__oUURdRGTT0dDauT0KwhvnzUblAUuQQ.webp"],
+    orbit: ["민트빛 고리", "aKOThR5jGoukReXJERya0trqPd7_1PKdW4pjVyi-qDCxA0xaGEc5K8yQF9yZXyVhixL5ORzYaJ8-Ywgc7VEslZZo92bH5rfGcv9s1oDMdFjJatSLpPfTSluwWI6UJb7DavyCPXiv_pYBslcuBnrUqA.webp"],
+    smile: ["초록 웃는 얼굴", "noFilter.png"],
+    horse: ["노란 목마", "UeAGBfquomHNfmlJElhop36Jnij0hY1mUuZdcULW5SIT80BctwMmhaD9WPRXslHmOmojm0Z53zEpW06cVo3iOXQvWKqd-ZEymc00MCv3c6slBCRdydghbBR3xKoeOjkNDOHlULF7ytJu7uD8GC1msw.webp"],
+    wing: ["날개 달린 신발", "imogbnr4Fh34KJPF6I47Hv1XWe2bxLaCU6FMmfzHOSuK5Lr6ADplmhN5gd7WwMD9Ii4CrSnJdFRpQv3XP4D2tNfY7Bu2d2z-HXWzbKYTFfi4vW-VSK9xmFKUOIYs2y_ADpG_597mI4nIh-ync0y5HQ.webp"],
+    claw: ["발톱과 인식표", "7jb09ezxhbxXZW5FxsGsd3aVSD5TrqCAICw8KZqH4YJ9_gb1lGckEgDiQ4w6Imyk7Rw_MHw1efswdNRp8lQalIoqWqX1Mc6N3yKMMiFzbuAOPaq_sS6L8-zQoa8pCcdasFxHL_LG2IOdv-FlIm_UCw.webp"],
+    link: ["햇살과 사슬", "9t6JtuhfLii-F9Vc30ktOiRaUrmr_wMkd7OwPcxxlI0KqjbQiKlREDNLp_mQSTc90Xu-6IPXRNBQyn4lDuIVdDHEyHsryGnHSe1eGDbkTLcGGn0qNo7aQMIGV-OrueRUg0lcJABiaGwjQqpyOaEc2w.webp"],
+    sprout: ["돌 틈의 새싹", "IOIxwVPsAhykERrQqpXaphxLp7J8DmUeduMaj4otHkcUz3Yht-SatNFAVE6u70TvfDG5rHVCEGrvIL4cmA5LSxrIof3VIrVg2a3DQBebbzIjBIcqWX6c3HWh8IqiEUvvNrbvR8WUhH2NFUpct_IAGQ.webp"],
+    moon: ["보랏빛 달과 잎", "up4X1UfkqzeRxoXz2J7GlUOzhjkV864whzvN-edX6D6jsVgtuPRcb8CBGxgWtUSZLiAjofpqFRRAKtUstG8cPbGuDNQ9FL2-G19aCmXxga7gkMHvPI5uGi757Igiq6y07zQ1eajiE2fr2455WlDG6g.webp"],
+    watch: ["거미줄 손목시계", "W1IDmnRGaCg78m7z-TMqWeQDFASUpjlR4KoQRWCMRGb3yqYdYCndeP0VcA5h9m4PMLNzjUZatlSE0o0p_y_bQITvkVJ4K3rH2mkMy8OcX5oQgVgYO4Kt2ZEk50TnMQiYjGlO8Yi5gnTaYa1UepxEcw.webp"],
+    shield: ["금빛 방패", "K5UysmALhXvYU-CP8d8NTFieTtoRYbLp8AN2zk_bAhyvsGsUdRPwt-z-I8xKk-ETuz1QWGfGI3R-RfFlBVt9Vw.webp"],
+    axes: ["붉은 하트와 도끼", "-I3R5e_qrAC3-e8GOpbTAxOTCmsjevgfKuTptY7m9ZIMbMuQFI607JZgl2A2qJXQCdmh01hMXwCNJeB2YpfVgHZaO2aM33RJwrVlVZmxeNqGZA-2NJwtCSQZqjMjmsrAnPZRl2eNNS83GcFUUHUeEA.webp"],
+    skull: ["보랏빛 사슬 해골", "chained-skull.webp"],
+    ink: ["붉은 나비 문양", "qEh7cRWSh3_B2qVaXrIUwZ-ord3PL4i4Fw6qf3X1RCqBiDiGi-Gq80K4IFENs4T4GFJtD--0GYdt0Ksp9AJbcnzEBQkMT2DZpFnN5puUaXGnfTak2QdaA4oMX3R6xfh4qew7MeRpbojWFurSI8VGFA.webp"],
+    bloom: ["푸른 꽃과 손", "maD12w9KtYIrb7yZW2DbWCqfVmwYqy8gXOmtmnvNc-EBySBsVz9zf3Oe6i4KCuI5VSHGTBZBkdomquKM6E3YQg.webp"],
+    pendant: ["나뭇잎 펜던트", "y4sLHw86dKEF-jSeDLt419wv9t8dE3EN_Nd5vpQH7ll6grtqjzsI2e15ovRQOw_J9hk_NHldztuxMW8KHI50Bg.webp"],
     moss: ["초록 두건", "05a0108b466c3639a03f3d9d3d160487a68402e70b8239867786573a14c564be.webp"],
     rose: ["분홍 두건", "874922c4334721a5d746c4cee9254b3fd19249c659494318e64cc2aae481b44a.webp"],
-    axe: ["도끼 노움", "LQjQQAmk3k-IAqQs2ACtATPooKhh5-ReQ8Rb7ePvNL6wskMSxlqDrTOG_nJxfce0yHruUmZLZY9GLNvkouBslQ.webp"],
-    wrench: ["렌치 노움", "OXNyxCDYugaKcBJ6PkWd3TmCJexdF8lW5d8WZOFBvkMu0r3kvRDZ1W__oUURdRGTT0dDauT0KwhvnzUblAUuQQ.webp"],
     heart: ["하트 편지"], bell: ["종"], stocking: ["양말"], man: ["진저브레드"],
     snowman: ["눈사람"], bauble: ["빨간 공"], cane: ["지팡이 사탕"], bear: ["곰돌이"]
   };

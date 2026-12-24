@@ -4,7 +4,6 @@
   const dialog = $("dialog"), panel = $("panel");
   const { icons, gallery, maxLetters } = TreeGift;
   const labels = icons.map(id => gallery[id][0]);
-  const samples = ["shadow", "axe", "wrench", "stocking", "heart", "bell", "bauble", "cane"];
   const freshTree = () => ({ title: "너를 위한 편지 트리", bg: "", extended: true, snow: true, letters: [] });
   const setSnow = TreeSnow.start($("flurries"));
   // 화면 폭이 바뀌어도 장식이 같은 가지에 남도록 트리 그림의 너비와 높이를 100으로 봅니다.
@@ -19,7 +18,9 @@
   // 친구가 고른 풍경은 화면에서만 사용합니다. 원본 선물과 제작자의 초안은 그대로 둡니다.
   let readerBackground = null;
   const editing = () => !visitor && !preview;
-  const pageCount = () => Math.max(1, Math.ceil(model.letters.length / perPage));
+  // 첫 편지를 달기 전까지만 장식 목록을 트리에 펼칩니다. 예시를 초안에 저장하지 않습니다.
+  const showingSamples = () => editing() && !model.letters.length;
+  const pageCount = () => Math.ceil((showingSamples() ? icons.length : model.letters.length) / perPage);
   const limit = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
   const isSquare = bg => bg === "" || bg === "square-fir";
   const backdrop = bg => isSquare(bg) ? "Story_Calw_Town_Square_BG.webp" : bg === "village" ? "village.png" : bg;
@@ -145,7 +146,7 @@
     const count = model.letters.length;
     $("count").textContent = count;
     $("hint").textContent = editing()
-      ? count ? "장식을 끌어 옮기고, 눌러서 편지를 수정해 보세요." : "마음에 드는 장식을 골라 편지를 써 보세요."
+      ? count ? "장식을 끌어 옮기고, 눌러서 편지를 수정해 보세요." : "트리를 넘겨 보고 마음에 드는 장식을 눌러 보세요."
       : preview ? "미리보기 · 장식을 눌러 편지를 읽어 보세요." : "장식을 누르면 편지 " + count + "통을 하나씩 읽을 수 있어요.";
     page = limit(page, 0, pageCount() - 1);
     $("page").textContent = (page + 1) + " / " + pageCount();
@@ -153,10 +154,10 @@
     $("next").disabled = page + 1 >= pageCount();
     $("pages").hidden = pageCount() < 2;
     $("branches").replaceChildren();
-    if (!count && editing()) {
-      // 처음 보이는 장식은 선택 예시입니다. 글을 쓰기 전에는 공유되는 트리에 들어가지 않습니다.
-      spots().forEach(([x, y], i) => {
-        const image = samples[i];
+    if (showingSamples()) {
+      const start = page * perPage;
+      icons.slice(start, start + perPage).forEach((image, i) => {
+        const [x, y] = spots()[i];
         hang({ image, x, y, size: gallery[image][1] ? 21 : 17 }, i, true);
       });
     }
@@ -317,9 +318,11 @@
     const form = openPanel("write");
     const fields = form.elements;
     const iconBar = $("icons"), picker = $("choose-photo");
-    let selected = previous?.image || suggested?.image || samples[model.letters.length % perPage];
+    const defaultIcon = showingSamples() ? page * perPage : model.letters.length % icons.length;
+    let selected = previous?.image || suggested?.image || icons[defaultIcon];
     function select(src) {
       selected = src;
+      $("selected-name").textContent = icons.includes(src) ? gallery[src][0] : "내 이미지";
       Array.from(iconBar.children).forEach((node, i) => node.setAttribute("aria-pressed", String(src === icons[i])));
       picker.textContent = icons.includes(src) ? "내 이미지 올리기" : "내 이미지 변경";
       if (!icons.includes(src)) picker.prepend(image(src));
@@ -327,6 +330,7 @@
     icons.forEach((src, i) => {
       const option = button("", "choice", () => select(src));
       option.setAttribute("aria-label", labels[i]);
+      option.title = labels[i];
       option.append(image(src));
       iconBar.append(option);
     });

@@ -10,13 +10,13 @@
   <title>크리스마스 편지 트리</title>
   <link rel="icon" href="ornaments/heart.svg">
   <link rel="preload" href="fonts/Gaegu-Bold.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="style.css?v=4">
-  <script defer src="gift.js?v=3"></script>
+  <link rel="stylesheet" href="style.css?v=5">
+  <script defer src="gift.js?v=5"></script>
   <script defer src="drafts.js"></script>
   <script defer src="contours.js?v=4"></script>
   <script defer src="surfaces.js?v=4"></script>
   <script defer src="snow.js?v=3"></script>
-  <script defer src="app.js?v=4"></script>
+  <script defer src="app.js?v=5"></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -84,7 +84,7 @@
   <template id="write">
     <h2 id="dialog-title">편지 달기</h2>
     <form>
-      <fieldset><legend>장식 고르기</legend>
+      <fieldset><legend>장식 고르기 <small id="selected-name"></small></legend>
         <div class="choices" id="icons"></div>
         <button type="button" class="line wide" id="choose-photo"><svg><use href="#i-picture"/></svg>내 이미지 올리기</button>
         <input type="file" accept="image/png,image/webp,image/jpeg" hidden>

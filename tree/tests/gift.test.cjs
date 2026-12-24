@@ -28,10 +28,11 @@ function checkPrivacy(draft, packet) {
   assert.deepEqual(packet.tree.letters, draft.letters.map(({ image, x, y, size, from }) => ({ image, x, y, size, from })));
 }
 
-test('상자 위 노움은 배경에만 서고 나머지 원본은 장식으로 등록된다', async () => {
+test('배경 전용 그림을 제외한 WebP와 PNG가 모두 한 번씩 장식으로 등록된다', () => {
   const root = join(__dirname, '..');
   const { gallery, icons } = TreeGift;
-  const originals = readdirSync(root).filter(f => f.endsWith('.webp') && f !== 'Story_Calw_Town_Square_BG.webp');
+  const scenery = ['Story_Calw_Town_Square_BG.webp', 'village.png', 'fir.png', '홍리1.png'];
+  const originals = readdirSync(root).filter(f => /\.(webp|png)$/i.test(f) && !scenery.includes(f));
   const registered = icons.map(id => gallery[id][1]).filter(Boolean);
   const html = readFileSync(join(root, 'index.html'), 'utf8');
   assert.ok(html.includes('src="홍리1.png"') && existsSync(join(root, '홍리1.png')));
@@ -42,17 +43,35 @@ test('상자 위 노움은 배경에만 서고 나머지 원본은 장식으로 
     assert.ok(!registered.includes(file));
   }
   assert.deepEqual([...registered, ...characters].sort(), originals.sort());
+  assert.equal(registered.length, 23);
+  assert.equal(icons.length, 31);
+  assert.equal(new Set(icons.map(id => gallery[id][0])).size, icons.length);
   assert.doesNotMatch(html, /Dear\s*Tree/i);
   for (const id of icons) assert.ok(existsSync(join(root, gallery[id][1] || 'ornaments/' + id + '.svg')));
+});
+
+test('모든 장식이 선물 파일에서 같은 그림으로 복원되고 짧은 편지는 링크로도 열린다', async t => {
+  const { icons } = TreeGift;
   const draft = exampleTree();
   draft.lastURL = '이전링크';
-  draft.letters = icons.filter(id => gallery[id][1]).map(image => ({ ...draft.letters[0], image, body: '반가워!' }));
+  draft.letters = icons.map(image => ({ ...draft.letters[0], image, body: '반가워!' }));
   const packet = await seal(draft, password);
   assert.ok(!JSON.stringify(packet).includes(draft.lastURL));
   checkPrivacy(draft, packet);
   const result = await share(packet);
-  assert.match(result.url, /#card=/);
-  assert.deepEqual((await receive(new URL(result.url).hash)).tree, packet.tree);
+  assert.match(result.url, /#gift=/);
+  const fetch = t.mock.method(globalThis, 'fetch', async () => new Response(result.file));
+  const restored = await receive(new URL(result.url).hash);
+  assert.deepEqual(restored.tree, packet.tree);
+  assert.deepEqual(await unlock(restored, password), draft.letters.map(({ from, body }) => ({ from, body })));
+
+  // 원본 크기에 관계없이 등록된 그림은 짧은 키로만 전송합니다.
+  draft.letters = draft.letters.slice(0, 8);
+  const short = await share(await seal(draft, password));
+  assert.match(short.url, /#card=/);
+  const direct = await receive(new URL(short.url).hash);
+  assert.deepEqual(direct.tree.letters, packet.tree.letters.slice(0, 8));
+  assert.equal(fetch.mock.callCount(), 1);
 });
 
 test('짧은 링크는 서버 요청 없이 열리고 비밀번호를 맞혀야 편지 두 통을 순서대로 읽는다', async t => {
